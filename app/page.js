@@ -1149,17 +1149,28 @@ function SignatureCreationModal({ open, onClose, onSave, maxSignatures, currentC
     return tempCanvas.toDataURL('image/png')
   }
   
-  const generateTypedSignature = () => {
+  const generateTypedSignature = async () => {
+    const font = SIGNATURE_FONTS.find(f => f.id === selectedFont)
+    const fontFamily = font?.fontFamily || 'Dancing Script'
+    
+    // Ensure font is loaded
+    try {
+      await document.fonts.load(`48px "${fontFamily}"`)
+    } catch (e) {
+      console.warn('Font load warning:', e)
+    }
+    
     const canvas = document.createElement('canvas')
     canvas.width = 400
     canvas.height = 100
     const ctx = canvas.getContext('2d')
     
+    // White background
     ctx.fillStyle = 'white'
     ctx.fillRect(0, 0, 400, 100)
     
-    const font = SIGNATURE_FONTS.find(f => f.id === selectedFont)
-    ctx.font = `48px "${font?.fontFamily || 'Dancing Script'}"`
+    // Draw text
+    ctx.font = `48px "${fontFamily}"`
     ctx.fillStyle = '#000000'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
