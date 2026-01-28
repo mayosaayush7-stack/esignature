@@ -136,9 +136,9 @@ export default function App() {
       return
     }
     
-    // Validate file size (10MB)
-    if (file.size > 10 * 1024 * 1024) {
-      toast.error('File size exceeds 10MB limit')
+    // Validate file size (25MB)
+    if (file.size > 25 * 1024 * 1024) {
+      toast.error('File size exceeds 25MB limit')
       return
     }
     
