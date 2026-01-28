@@ -330,7 +330,10 @@ export default function App() {
       toast.loading('Generating signed PDF...', { id: 'download' })
       console.log('Loading PDF document...')
       
-      const pdfDoc = await PDFDocument.load(pdfData)
+      // Re-read the file to get fresh ArrayBuffer (avoids detached buffer issue)
+      const freshArrayBuffer = await pdfData.arrayBuffer()
+      
+      const pdfDoc = await PDFDocument.load(freshArrayBuffer)
       const pages = pdfDoc.getPages()
       console.log('PDF loaded, pages:', pages.length)
       
