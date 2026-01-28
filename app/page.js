@@ -1200,7 +1200,7 @@ function SignatureCreationModal({ open, onClose, onSave, maxSignatures, currentC
     reader.readAsDataURL(file)
   }
   
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!signatureName.trim()) {
       toast.error('Please enter a name for your signature')
       return
@@ -1225,7 +1225,7 @@ function SignatureCreationModal({ open, onClose, onSave, maxSignatures, currentC
         toast.error('Please enter your name')
         return
       }
-      imageData = generateTypedSignature()
+      imageData = await generateTypedSignature()
     } else if (activeTab === 'upload') {
       if (!uploadedImage) {
         toast.error('Please upload an image')
