@@ -1063,6 +1063,9 @@ function SignatureCreationModal({ open, onClose, onSave, maxSignatures, currentC
   }, [penColor, penWidth])
   
   const startDrawing = (e) => {
+    if (!canvasRef.current || !ctxRef.current) return
+    
+    e.preventDefault()
     const rect = canvasRef.current.getBoundingClientRect()
     const x = (e.clientX || e.touches?.[0]?.clientX) - rect.left
     const y = (e.clientY || e.touches?.[0]?.clientY) - rect.top
@@ -1073,8 +1076,9 @@ function SignatureCreationModal({ open, onClose, onSave, maxSignatures, currentC
   }
   
   const draw = (e) => {
-    if (!isDrawing) return
+    if (!isDrawing || !canvasRef.current || !ctxRef.current) return
     
+    e.preventDefault()
     const rect = canvasRef.current.getBoundingClientRect()
     const x = (e.clientX || e.touches?.[0]?.clientX) - rect.left
     const y = (e.clientY || e.touches?.[0]?.clientY) - rect.top
@@ -1085,13 +1089,14 @@ function SignatureCreationModal({ open, onClose, onSave, maxSignatures, currentC
   }
   
   const stopDrawing = () => {
-    if (isDrawing) {
+    if (isDrawing && ctxRef.current) {
       ctxRef.current.closePath()
       setIsDrawing(false)
     }
   }
   
   const clearCanvas = () => {
+    if (!canvasRef.current || !ctxRef.current) return
     const canvas = canvasRef.current
     const rect = canvas.getBoundingClientRect()
     ctxRef.current.fillStyle = 'white'
