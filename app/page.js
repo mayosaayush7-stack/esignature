@@ -310,6 +310,8 @@ export default function App() {
   
   // Download signed PDF
   const downloadSignedPdf = async () => {
+    console.log('Download started, placedSignatures:', placedSignatures.length)
+    
     if (placedSignatures.length === 0) {
       toast.error('Please place at least one signature before downloading')
       return
@@ -322,16 +324,23 @@ export default function App() {
     
     try {
       toast.loading('Generating signed PDF...', { id: 'download' })
+      console.log('Loading PDF document...')
       
       const pdfDoc = await PDFDocument.load(pdfData)
       const pages = pdfDoc.getPages()
+      console.log('PDF loaded, pages:', pages.length)
       
       for (const placement of placedSignatures) {
+        console.log('Processing placement:', placement.id, 'page:', placement.page)
         const page = pages[placement.page - 1]
-        if (!page) continue
+        if (!page) {
+          console.log('Page not found:', placement.page)
+          continue
+        }
         
         // Get page dimensions
         const { width: pageWidth, height: pageHeight } = page.getSize()
+        console.log('Page dimensions:', pageWidth, 'x', pageHeight)
         
         // Convert base64 to bytes
         const imageDataStr = placement.imageData
@@ -340,24 +349,31 @@ export default function App() {
           continue
         }
         
+        console.log('Image data type:', imageDataStr.substring(0, 50))
         const base64Data = imageDataStr.split(',')[1]
         const imageBytes = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0))
+        console.log('Image bytes length:', imageBytes.length)
         
         // Embed image - always use PNG since we generate PNG from canvas
         let image
         try {
           if (imageDataStr.includes('image/png')) {
+            console.log('Embedding as PNG...')
             image = await pdfDoc.embedPng(imageBytes)
           } else if (imageDataStr.includes('image/jpeg') || imageDataStr.includes('image/jpg')) {
+            console.log('Embedding as JPG...')
             image = await pdfDoc.embedJpg(imageBytes)
           } else {
             // Default to PNG
+            console.log('Defaulting to PNG...')
             image = await pdfDoc.embedPng(imageBytes)
           }
+          console.log('Image embedded successfully')
         } catch (embedError) {
           console.error('Error embedding image:', embedError)
           // Try the other format
           try {
+            console.log('Trying JPG fallback...')
             image = await pdfDoc.embedJpg(imageBytes)
           } catch (e) {
             console.error('Failed to embed image in any format:', e)
@@ -372,6 +388,8 @@ export default function App() {
         const x = placement.x * scaleFactor
         const y = pageHeight - (placement.y * scaleFactor) - (placement.height * scaleFactor)
         
+        console.log('Drawing at:', x, y, 'size:', placement.width * scaleFactor, placement.height * scaleFactor)
+        
         // Draw image
         page.drawImage(image, {
           x: Math.max(0, x),
@@ -381,8 +399,11 @@ export default function App() {
         })
       }
       
+      console.log('Saving PDF...')
       // Save and download
       const pdfBytes = await pdfDoc.save()
+      console.log('PDF saved, bytes:', pdfBytes.length)
+      
       const blob = new Blob([pdfBytes], { type: 'application/pdf' })
       const url = URL.createObjectURL(blob)
       
@@ -390,6 +411,7 @@ export default function App() {
       link.href = url
       link.download = pdfFile?.name?.replace('.pdf', '_signed.pdf') || 'signed_document.pdf'
       document.body.appendChild(link)
+      console.log('Triggering download...')
       link.click()
       document.body.removeChild(link)
       URL.revokeObjectURL(url)
@@ -401,6 +423,7 @@ export default function App() {
         ))
       }
       
+      console.log('Download complete!')
       toast.success('Download complete!', { id: 'download' })
     } catch (error) {
       console.error('Error generating PDF:', error)
