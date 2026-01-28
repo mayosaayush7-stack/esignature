@@ -315,6 +315,11 @@ export default function App() {
       return
     }
     
+    if (!pdfData) {
+      toast.error('No PDF loaded')
+      return
+    }
+    
     try {
       toast.loading('Generating signed PDF...', { id: 'download' })
       
@@ -329,26 +334,48 @@ export default function App() {
         const { width: pageWidth, height: pageHeight } = page.getSize()
         
         // Convert base64 to bytes
-        const imageData = placement.imageData.split(',')[1]
-        const imageBytes = Uint8Array.from(atob(imageData), c => c.charCodeAt(0))
+        const imageDataStr = placement.imageData
+        if (!imageDataStr || !imageDataStr.includes(',')) {
+          console.error('Invalid image data for placement:', placement.id)
+          continue
+        }
         
-        // Embed image
+        const base64Data = imageDataStr.split(',')[1]
+        const imageBytes = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0))
+        
+        // Embed image - always use PNG since we generate PNG from canvas
         let image
-        if (placement.imageData.includes('image/png')) {
-          image = await pdfDoc.embedPng(imageBytes)
-        } else {
-          image = await pdfDoc.embedJpg(imageBytes)
+        try {
+          if (imageDataStr.includes('image/png')) {
+            image = await pdfDoc.embedPng(imageBytes)
+          } else if (imageDataStr.includes('image/jpeg') || imageDataStr.includes('image/jpg')) {
+            image = await pdfDoc.embedJpg(imageBytes)
+          } else {
+            // Default to PNG
+            image = await pdfDoc.embedPng(imageBytes)
+          }
+        } catch (embedError) {
+          console.error('Error embedding image:', embedError)
+          // Try the other format
+          try {
+            image = await pdfDoc.embedJpg(imageBytes)
+          } catch (e) {
+            console.error('Failed to embed image in any format:', e)
+            continue
+          }
         }
         
         // Calculate position (PDF coordinates are from bottom-left)
-        const scaleFactor = pageWidth / pdfDimensions.width
+        // Use page dimensions directly if pdfDimensions not set
+        const displayWidth = pdfDimensions.width || pageWidth
+        const scaleFactor = pageWidth / displayWidth
         const x = placement.x * scaleFactor
         const y = pageHeight - (placement.y * scaleFactor) - (placement.height * scaleFactor)
         
         // Draw image
         page.drawImage(image, {
-          x: x,
-          y: y,
+          x: Math.max(0, x),
+          y: Math.max(0, y),
           width: placement.width * scaleFactor,
           height: placement.height * scaleFactor,
         })
@@ -361,21 +388,23 @@ export default function App() {
       
       const link = document.createElement('a')
       link.href = url
-      link.download = pdfFile.name.replace('.pdf', '_signed.pdf')
+      link.download = pdfFile?.name?.replace('.pdf', '_signed.pdf') || 'signed_document.pdf'
       document.body.appendChild(link)
       link.click()
       document.body.removeChild(link)
       URL.revokeObjectURL(url)
       
       // Update document status
-      setDocuments(prev => prev.map(doc => 
-        doc.name === pdfFile.name ? { ...doc, status: 'signed' } : doc
-      ))
+      if (pdfFile?.name) {
+        setDocuments(prev => prev.map(doc => 
+          doc.name === pdfFile.name ? { ...doc, status: 'signed' } : doc
+        ))
+      }
       
       toast.success('Download complete!', { id: 'download' })
     } catch (error) {
       console.error('Error generating PDF:', error)
-      toast.error('Failed to generate signed PDF', { id: 'download' })
+      toast.error(`Failed to generate signed PDF: ${error.message}`, { id: 'download' })
     }
   }
   
