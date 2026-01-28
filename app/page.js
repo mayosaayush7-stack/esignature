@@ -885,7 +885,7 @@ export default function App() {
                 <p className="text-sm text-muted-foreground">or click to browse</p>
               </>
             )}
-            <p className="text-xs text-muted-foreground mt-4">Maximum file size: 10MB</p>
+            <p className="text-xs text-muted-foreground mt-4">Maximum file size: 25MB</p>
           </div>
           
           {uploadProgress > 0 && uploadProgress < 100 && (
