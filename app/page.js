@@ -52,9 +52,6 @@ import {
   Unlock
 } from 'lucide-react'
 
-// Set up PDF.js worker
-pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`
-
 // Signature font styles
 const SIGNATURE_FONTS = [
   { id: 'dancing', name: 'Cursive Script', className: 'font-dancing', fontFamily: 'Dancing Script' },
