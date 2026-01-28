@@ -1308,22 +1308,24 @@ function SignatureCreationModal({ open, onClose, onSave, maxSignatures, currentC
               
               <div>
                 <Label className="mb-2 block">Choose a Style</Label>
-                <RadioGroup value={selectedFont} onValueChange={setSelectedFont} className="space-y-2">
-                  {SIGNATURE_FONTS.map((font) => (
-                    <div key={font.id} className="flex items-center">
-                      <RadioGroupItem value={font.id} id={font.id} />
-                      <Label
-                        htmlFor={font.id}
-                        className={`ml-3 flex-1 py-2 px-4 rounded-lg border cursor-pointer hover:bg-muted ${selectedFont === font.id ? 'border-primary bg-primary/5' : ''}`}
-                      >
-                        <span className="text-xs text-muted-foreground block mb-1">{font.name}</span>
-                        <span className={`${font.className} text-2xl`}>
-                          {typedName || 'Your Name'}
-                        </span>
-                      </Label>
-                    </div>
-                  ))}
-                </RadioGroup>
+                <ScrollArea className="h-[280px] pr-4">
+                  <RadioGroup value={selectedFont} onValueChange={setSelectedFont} className="space-y-2">
+                    {SIGNATURE_FONTS.map((font) => (
+                      <div key={font.id} className="flex items-center">
+                        <RadioGroupItem value={font.id} id={font.id} />
+                        <Label
+                          htmlFor={font.id}
+                          className={`ml-3 flex-1 py-2 px-4 rounded-lg border cursor-pointer hover:bg-muted ${selectedFont === font.id ? 'border-primary bg-primary/5' : ''}`}
+                        >
+                          <span className="text-xs text-muted-foreground block mb-1">{font.name}</span>
+                          <span className={`${font.className} text-2xl`}>
+                            {typedName || 'Your Name'}
+                          </span>
+                        </Label>
+                      </div>
+                    ))}
+                  </RadioGroup>
+                </ScrollArea>
               </div>
             </div>
           </TabsContent>
