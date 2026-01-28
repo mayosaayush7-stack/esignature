@@ -1020,28 +1020,39 @@ function SignatureCreationModal({ open, onClose, onSave, maxSignatures, currentC
   
   // Initialize canvas
   useEffect(() => {
-    if (open && canvasRef.current) {
-      const canvas = canvasRef.current
-      const ctx = canvas.getContext('2d')
+    if (open && activeTab === 'draw') {
+      // Small delay to ensure canvas is rendered
+      const timer = setTimeout(() => {
+        if (canvasRef.current) {
+          const canvas = canvasRef.current
+          const ctx = canvas.getContext('2d')
+          
+          // Set canvas size for retina
+          const dpr = window.devicePixelRatio || 1
+          const rect = canvas.getBoundingClientRect()
+          
+          // Only set dimensions if they're valid
+          if (rect.width > 0 && rect.height > 0) {
+            canvas.width = rect.width * dpr
+            canvas.height = rect.height * dpr
+            ctx.scale(dpr, dpr)
+            
+            ctx.lineCap = 'round'
+            ctx.lineJoin = 'round'
+            ctx.strokeStyle = penColor
+            ctx.lineWidth = penWidth[0]
+            ctxRef.current = ctx
+            
+            // Clear canvas with white background
+            ctx.fillStyle = 'white'
+            ctx.fillRect(0, 0, rect.width, rect.height)
+          }
+        }
+      }, 100)
       
-      // Set canvas size for retina
-      const dpr = window.devicePixelRatio || 1
-      const rect = canvas.getBoundingClientRect()
-      canvas.width = rect.width * dpr
-      canvas.height = rect.height * dpr
-      ctx.scale(dpr, dpr)
-      
-      ctx.lineCap = 'round'
-      ctx.lineJoin = 'round'
-      ctx.strokeStyle = penColor
-      ctx.lineWidth = penWidth[0]
-      ctxRef.current = ctx
-      
-      // Clear canvas
-      ctx.fillStyle = 'white'
-      ctx.fillRect(0, 0, rect.width, rect.height)
+      return () => clearTimeout(timer)
     }
-  }, [open])
+  }, [open, activeTab])
   
   // Update pen settings
   useEffect(() => {
