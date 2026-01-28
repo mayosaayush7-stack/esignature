@@ -314,8 +314,6 @@ export default function App() {
   
   // Download signed PDF
   const downloadSignedPdf = async () => {
-    console.log('Download started, placedSignatures:', placedSignatures.length)
-    
     if (placedSignatures.length === 0) {
       toast.error('Please place at least one signature before downloading')
       return
@@ -328,14 +326,12 @@ export default function App() {
     
     try {
       toast.loading('Generating signed PDF...', { id: 'download' })
-      console.log('Loading PDF document...')
       
       // Re-read the file to get fresh ArrayBuffer (avoids detached buffer issue)
       const freshArrayBuffer = await pdfData.arrayBuffer()
       
       const pdfDoc = await PDFDocument.load(freshArrayBuffer)
       const pages = pdfDoc.getPages()
-      console.log('PDF loaded, pages:', pages.length)
       
       for (const placement of placedSignatures) {
         console.log('Processing placement:', placement.id, 'page:', placement.page)
