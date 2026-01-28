@@ -158,15 +158,19 @@ export default function App() {
       // Read file as ArrayBuffer to validate
       const arrayBuffer = await file.arrayBuffer()
       
+      // Create a copy for pdf-lib (to avoid ArrayBuffer detachment issue)
+      const pdfDataCopy = arrayBuffer.slice(0)
+      
       // Try to load with pdf-lib to validate
-      await PDFDocument.load(arrayBuffer)
+      await PDFDocument.load(pdfDataCopy)
       
       // If successful, set file
       setUploadProgress(100)
       clearInterval(progressInterval)
       
       setPdfFile(file)
-      setPdfData(arrayBuffer)
+      // Store the file itself - we'll re-read when needed
+      setPdfData(file)
       
       // Add to documents list
       const newDoc = {
