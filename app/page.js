@@ -407,7 +407,6 @@ export default function App() {
         ))
       }
       
-      console.log('Download complete!')
       toast.success('Download complete!', { id: 'download' })
     } catch (error) {
       console.error('Error generating PDF:', error)
