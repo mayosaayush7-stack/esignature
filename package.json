@@ -61,7 +61,11 @@
         "tailwindcss-animate": "^1.0.7",
         "uuid": "^9.0.1",
         "vaul": "^1.1.2",
-        "zod": "^3.25.67"
+        "zod": "^3.25.67",
+        "react-pdf": "^9.2.1",
+        "pdf-lib": "^1.17.1",
+        "react-dropzone": "^14.3.8",
+        "pdfjs-dist": "^4.10.38"
     },
     "devDependencies": {
         "autoprefixer": "^10.4.19",
